@@ -79,6 +79,15 @@ textarea{min-height:120px;resize:vertical;line-height:1.7}
 .coinbtn img{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 6px rgba(250,190,40,.5))}
 .coinbal{background:#000;color:var(--smoke);font:600 13px "IBM Plex Sans Arabic",sans-serif;padding:4px 10px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
 .coinbtn:active{transform:scale(.92)}
+.excl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e5252a;color:#fff;font:800 15px/1 sans-serif;flex:none}
+.coinoff{display:flex;align-items:center;gap:8px;color:#ff5b5f;font-weight:700}
+.coinoff.big{flex-direction:column;justify-content:center;padding:14px 0;font-size:17px}
+.coinoff.big .excl{width:56px;height:56px;font-size:36px}
+.panel.shopoff{position:relative;overflow:hidden}
+.shopoffmsg{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,12,16,.45);-webkit-backdrop-filter:blur(5px) saturate(1.2);backdrop-filter:blur(5px) saturate(1.2);border-radius:inherit;border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:19px;letter-spacing:.2px;text-shadow:0 2px 10px rgba(0,0,0,.45);cursor:not-allowed;animation:offIn .35s ease both}
+.shopoffmsg .excl{width:54px;height:54px;font-size:32px;background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.35)}
+@keyframes offIn{from{opacity:0}to{opacity:1}}
+.cta.off{background:#e5252a !important;color:#fff !important}
 .coinline{margin-top:12px;font-size:14px;font-weight:600;color:var(--accent2)}
 .coininfo{display:grid;gap:10px}
 .coininfo .calc{margin:0;font-weight:600}
@@ -205,14 +214,15 @@ main section:nth-child(7){animation-delay:.48s}main section:nth-child(8){animati
 
   <section id="cshop">
     <h2>كوينز ميكو</h2>
-    <p class="sub">بدّل كوينك بشدات أو شعبية. اختار النوع والباقة واكتب الـ ID بتاعك.</p>
+    <p class="sub" style="color:#ff5b5f;font-weight:700">غير متوفر حاليا</p>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" id="st1">شدات</button>
       <button class="tab" role="tab" aria-selected="false" id="st2">شعبية</button>
     </div>
     <div class="coinline" id="shopbal"></div>
-    <div class="grid pk" id="shk"><div class="ord">جاري تحميل الباقات...</div></div>
-    <div class="panel">
+    <div class="grid pk" id="shk"><div class="ord">غير متوفر حاليا</div></div>
+    <div class="panel shopoff">
+      <div class="shopoffmsg"><span class="excl">!</span>غير متوفر حاليا</div>
       <label for="uid4">ID اللاعب</label>
       <input id="uid4" inputmode="numeric" placeholder="مثال: 5123456789" autocomplete="off">
       <label for="ph4">رقم الواتساب بتاعك (إجباري)</label>
@@ -441,7 +451,9 @@ function dec(v){var t=String(v).replace(/[٠-٩]/g,function(d){return "٠١٢٣�
 function digits(v){return v.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"")}
 
 var COIN_RATE=1,COIN_FLAT=0,COIN_VALUE=0,COIN_RULES="";
-function updateCoinLine(){$("coinline").textContent=COIN_RATE>0?"كل 10 جنيه = "+COIN_RATE+" كوين"+(COIN_FLAT>0?" + "+COIN_FLAT+" كوين على كل طلب":""):""}
+function offMark(big){var d=document.createElement("div");d.className="coinoff"+(big?" big":"");var e=document.createElement("span");e.className="excl";e.textContent="!";d.appendChild(e);d.appendChild(document.createTextNode("غير متوفر حاليا"));return d}
+function updateCoinLine(){$("coinline").textContent=""}
+updateCoinLine();
 var coinCtx=null;
 // صوت عملة معدنية: نغمتين سريعتين + رنين معدني، بيتولد بالكود من غير ملف صوت
 function coinSound(){
@@ -466,7 +478,7 @@ function coinSound(){
 }
 function closeCoin(){$("coinsheet").classList.remove("open")}
 function renderCoinInfo(){
-  var b=$("coininfo");b.innerHTML="";
+  var b=$("coininfo");b.innerHTML="";b.appendChild(offMark(true));return;
   function add(c,t){var d=document.createElement("div");d.className=c;d.textContent=t;b.appendChild(d)}
   if(COIN_RATE>0)add("calc","كل 10 جنيه من قيمة الطلب = "+COIN_RATE+" كوين");
   if(COIN_FLAT>0)add("calc","+ "+COIN_FLAT+" كوين إضافي على كل طلب");
@@ -500,6 +512,7 @@ function renderCoins(){
   });
 }
 $("coinredeem").onclick=function(){
+  goOff(this);return;
   var n=+this.dataset.n||0,p=normPhone(LS.get("mako_phone")||"");
   send("أهلًا، عايز أبدل الكوين بتاعي\nرصيدي: "+n+" كوين\nرقم الواتساب: "+p);
 };
@@ -572,13 +585,14 @@ function shopKey(x){return x.k+":"+x.a}
 function loadBal(p){if(validPhone(p)&&window.MAKO_BAL)window.MAKO_BAL(p,function(n){if(n===null)delete BAL[p];else BAL[p]=n})}
 function refreshShopBal(){
   var p=normPhone(LS.get("mako_phone")||""),el=$("shopbal");
+  el.textContent="";el.appendChild(offMark(false));return;
   loadBal(p);
   if(!p||!window.MAKO_BAL){el.textContent="احفظ رقمك في حسابك عشان يظهر رصيدك.";return}
   el.textContent="رصيدك: ...";
   window.MAKO_BAL(p,function(n){el.textContent=n===null?"":"رصيدك: "+rc(n)+" كوين"});
 }
 function renderShop(){
-  var g=$("shk"),l=shopList();g.innerHTML="";
+  var g=$("shk"),l=shopList();g.innerHTML="";g.appendChild(offMark(true));return;
   if(shopSel&&!l.some(function(x){return shopKey(x)===shopSel}))shopSel=null;
   if(!l.length){g.innerHTML='<div class="ord">الباقات دي لسه مش متاحة، هنضيفها قريب.</div>';return}
   l.forEach(function(x){
@@ -595,7 +609,9 @@ function shopTab(k){
   renderShop();
 }
 $("st1").onclick=function(){shopTab("uc")};$("st2").onclick=function(){shopTab("pop")};
+function goOff(b){b.classList.add("off");b.textContent="غير متوفرة حاليا"}
 $("b9").onclick=function(){
+  goOff(this);return;
   var id=digits($("uid4").value),p=digits($("ph4").value),it=shopList().filter(function(x){return shopKey(x)===shopSel})[0];
   if(!it){$("e8").textContent="اختار الباقة الأول.";return}
   if(id.length<5){$("e8").textContent="اكتب الـ ID بشكل صحيح.";return}
