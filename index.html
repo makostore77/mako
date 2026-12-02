@@ -234,7 +234,7 @@ main section:nth-child(7){animation-delay:.48s}main section:nth-child(8){animati
 
   <section id="pop">
     <h2>الشعبية</h2>
-    <p class="sub">اشتري أو بيع شعبية، والسعر بيتحسب لوحده أول ما تكتب الكمية.</p>
+    <p class="sub">اشتري أو بيع شعبية. سعر الشراء بالتواصل مع الأدمن فقط، وسعر البيع بيتحسب لوحده أول ما تكتب الكمية.</p>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" id="t1">شراء شعبية</button>
       <button class="tab" role="tab" aria-selected="false" id="t2">بيع شعبية</button>
@@ -242,7 +242,7 @@ main section:nth-child(7){animation-delay:.48s}main section:nth-child(8){animati
     <div class="panel" id="buy">
       <label for="q1">الكمية بالألف</label>
       <input id="q1" inputmode="decimal" placeholder="مثال: 50 يعني 50 ألف">
-      <div class="calc"><small id="s1">سعر الشراء: كل 10 آلاف بـ 35 جنيه</small><output id="c1" for="q1"></output></div>
+      <div class="calc"><small id="s1">السعر: تواصل مع الأدمن فقط</small><output id="c1" for="q1"></output></div>
       <label for="id2">ID اللاعب اللي هيستلم</label>
       <input id="id2" inputmode="numeric" placeholder="ID اللاعب">
       <label for="ph2">رقم الواتساب بتاعك (إجباري)</label>
@@ -346,6 +346,7 @@ main section:nth-child(7){animation-delay:.48s}main section:nth-child(8){animati
       <button class="opt" data-g="Roblox" aria-pressed="false"><b>Roblox</b><small>روبلوكس</small></button>
       <button class="opt" data-g="EA FC 27" aria-pressed="false"><b>FC 27</b><small>اف سي 27</small></button>
       <button class="opt" data-g="عملات تيك توك" aria-pressed="false"><b>TikTok</b><small>عملات تيك توك</small></button>
+      <button class="opt" data-g="ببجي الكورية" aria-pressed="false"><b>PUBG KR</b><small>ببجي الكورية</small></button>
     </div>
     <div class="panel">
       <label for="gid">ID اللاعب أو اسم الحساب</label>
@@ -527,7 +528,7 @@ function savePhone(p){LS.set("mako_phone",p);$("accph").value=$("trph").value=$(
 // q = الكمية بالألف
 function popPrice(q,rate){return Math.round(q*rate*10)/100}
 [["q1","c1","b","هتدفع"],["q3","c3","s","هتاخد"]].forEach(function(c){
-  function paint(){var q=+dec($(c[0]).value);$(c[1]).textContent=q?c[3]+" "+popPrice(q,c[2]=="b"?POP_BUY:POP_SELL)+" جنيه مقابل "+q+" ألف":"اكتب الكمية عشان يظهر السعر"}
+  function paint(){var q=+dec($(c[0]).value);$(c[1]).textContent=c[2]=="b"?(q?"الكمية: "+q+" ألف - السعر: تواصل مع الأدمن":""):(q?c[3]+" "+popPrice(q,POP_SELL)+" جنيه مقابل "+q+" ألف":"اكتب الكمية عشان يظهر السعر")}
   $(c[0]).addEventListener("input",paint);paint();(window.PAINTS=window.PAINTS||[]).push(paint);
 });
 $("b2").onclick=function(){
@@ -537,7 +538,7 @@ $("b2").onclick=function(){
   if(!validPhone(p)){$("e2").textContent="لازم تضيف رقم واتساب صحيح عشان نتواصل معاك.";$("ph2").focus();return}
   $("e2").textContent="";savePhone(p);
   recordOrder("شعبية","شراء "+q+" ألف شعبية",popPrice(+q,POP_BUY),p);
-  send("أهلًا، طلب شراء شعبية\nالكمية: "+q+" ألف\nالسعر: "+popPrice(+q,POP_BUY)+" جنيه\nID: "+id+"\nرقم الواتساب: "+p);
+  send("أهلًا، طلب شراء شعبية\nالكمية: "+q+" ألف\nID: "+id+"\nرقم الواتساب: "+p);
 };
 $("b3").onclick=function(){
   var q=dec($("q3").value),p=digits($("ph").value);
@@ -658,7 +659,7 @@ $("accsave").onclick=function(){
   LS.set("mako_name",n);savePhone(p);toast("تم حفظ بياناتك");renderCoins();
 };
 $("trgo").onclick=function(){var p=digits($("trph").value);if(p.length<10){toast("اكتب رقم الواتساب");return}savePhone(p);send("أهلًا، عايز أعرف حالة طلبي\nرقم الواتساب: "+p)};
-var SEC=[["شراء شدات UC ببجي باقات شحن","uc","شراء شدات"],["الشعبية شراء بيع","pop","شراء وبيع الشعبية"],["حزمة الازدهار","bundle","حزمة الازدهار"],["كوينز ميكو شوب الكوين كوين بدل شدات شعبية استبدال","cshop","كوينز ميكو"],["الجوائز طريق شروط جائزة مكافآت حجز","rewards","طريق جائزة"],["العروض خصم","offers","العروض"],["ألعاب أخرى فري فاير روبلوكس roblox free fire اف سي 27 fc 27 fifa فيفا عملات تيك توك tiktok","games","ألعاب أخرى"],["طرق دفع الدفع فودافون كاش محفظة تحويل","pay","طرق دفع"]];
+var SEC=[["شراء شدات UC ببجي باقات شحن","uc","شراء شدات"],["الشعبية شراء بيع","pop","شراء وبيع الشعبية"],["حزمة الازدهار","bundle","حزمة الازدهار"],["كوينز ميكو شوب الكوين كوين بدل شدات شعبية استبدال","cshop","كوينز ميكو"],["الجوائز طريق شروط جائزة مكافآت حجز","rewards","طريق جائزة"],["العروض خصم","offers","العروض"],["ألعاب أخرى ببجي الكورية الكوريه كوري فري فاير روبلوكس roblox free fire اف سي 27 fc 27 fifa فيفا عملات تيك توك tiktok","games","ألعاب أخرى"],["طرق دفع الدفع فودافون كاش محفظة تحويل","pay","طرق دفع"]];
 function doSearch(){
   var v=$("q").value.trim().toLowerCase(),r=$("res");r.innerHTML="";
   SEC.filter(function(s){return !v||s[0].toLowerCase().indexOf(v)>-1}).forEach(function(s){
@@ -769,7 +770,7 @@ function applyCfg(d){
   MIN_BUY=+d.minBuy>0?+d.minBuy:0;MIN_SELL=+d.minSell>0?+d.minSell:0;
   COIN_RATE=(d.coinRate===undefined||isNaN(+d.coinRate))?1:Math.max(0,+d.coinRate);COIN_FLAT=Math.max(0,+d.coinFlat||0);COIN_VALUE=Math.max(0,+d.coinValue||0);COIN_RULES=String(d.coinRules||"");updateCoinLine();
   renderPk();
-  $("s1").textContent="سعر الشراء: كل 10 آلاف بـ "+POP_BUY+" جنيه"+(MIN_BUY?" - أقل كمية "+MIN_BUY+" ألف":"");
+  $("s1").textContent="السعر: تواصل مع الأدمن فقط"+(MIN_BUY?" - أقل كمية "+MIN_BUY+" ألف":"");
   $("s3").textContent="سعر البيع: كل 10 آلاف بـ "+POP_SELL+" جنيه"+(MIN_SELL?" - أقل كمية "+MIN_SELL+" ألف":"");
   (window.PAINTS||[]).forEach(function(f){f()});
 }
