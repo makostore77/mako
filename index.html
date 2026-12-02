@@ -818,10 +818,37 @@ function panelUI(){
 
   // الأسعار
   var pf=$("pf");
-  Object.keys(PRICES).forEach(function(u){
-    var l=document.createElement("label"),i=document.createElement("input");
-    l.textContent=u+" UC (جنيه)";l.htmlFor=i.id="pr"+u;i.inputMode="decimal";i.value=PRICES[u];pf.appendChild(l);pf.appendChild(i);
-  });
+  // باقات الشدات: تقدر تضيف أي كمية بأي سعر وتشيل أي باقة
+  var ucEd={};Object.keys(PRICES).forEach(function(u){ucEd[u]=PRICES[u]});
+  var ucl=document.createElement("div");pf.appendChild(ucl);
+  function drawUcEd(){
+    ucl.innerHTML="";
+    var ks=Object.keys(ucEd).sort(function(a,b){return a-b});
+    if(!ks.length){ucl.innerHTML='<div class="ord">مفيش باقات شدات. ضيف أول باقة من تحت.</div>'}
+    ks.forEach(function(u){
+      var r=document.createElement("div");r.className="stop";r.style.marginBottom="10px";
+      var l=document.createElement("label"),i=document.createElement("input"),d=document.createElement("button");
+      l.textContent=u+" UC (جنيه)";l.htmlFor=i.id="pr"+u;i.inputMode="decimal";i.value=ucEd[u];
+      i.oninput=function(){ucEd[u]=i.value};
+      d.className="x";d.textContent="شيل الباقة";
+      d.onclick=function(){delete ucEd[u];drawUcEd()};
+      r.appendChild(l);r.appendChild(i);r.appendChild(d);ucl.appendChild(r);
+    });
+  }
+  drawUcEd();
+  var al=document.createElement("h3"),a1=document.createElement("input"),a2=document.createElement("input"),ab=document.createElement("button");
+  al.textContent="إضافة باقة شدات";al.style.margin="18px 0 10px";
+  a1.id="ucamt";a1.inputMode="decimal";a1.placeholder="كمية الشدات، مثال: 60";a1.setAttribute("aria-label","كمية الشدات");
+  a2.id="ucprice";a2.inputMode="decimal";a2.placeholder="السعر بالجنيه (سيبه فاضي = السعر على واتساب)";a2.setAttribute("aria-label","السعر بالجنيه");
+  ab.className="cta";ab.style.cssText="width:100%;background:var(--steel);margin-bottom:18px";ab.textContent="إضافة الباقة";
+  ab.onclick=function(){
+    var a=num(a1.value),p=num(a2.value)||0;
+    if(!(a>0)||a!==Math.floor(a)){$("pe").textContent="اكتب كمية الشدات رقم صحيح أكبر من صفر.";return}
+    if(p<0){$("pe").textContent="السعر لازم يكون صفر أو أكتر.";return}
+    ucEd[String(a)]=p>0?String(p):"";a1.value=a2.value="";
+    $("pe").textContent="اتضافت. دوس احفظ الأسعار عشان تظهر للعملاء.";drawUcEd();
+  };
+  pf.appendChild(al);pf.appendChild(a1);pf.appendChild(a2);pf.appendChild(ab);
   [["pb","سعر شراء كل 10 آلاف شعبية (جنيه)",POP_BUY],["ps","سعر بيع كل 10 آلاف شعبية (جنيه)",POP_SELL],["mb","أقل كمية شراء شعبية بالألف (0 = بدون حد أدنى)",MIN_BUY],["ms","أقل كمية بيع شعبية بالألف (0 = بدون حد أدنى)",MIN_SELL],["cr","كوين لكل 10 جنيه من قيمة الطلب",COIN_RATE],["cf","كوين ثابت إضافي لكل طلب",COIN_FLAT],["cv","قيمة الكوين الواحد بالجنيه (للعرض فقط، 0 = بدون)",COIN_VALUE]].forEach(function(x){
     var l=document.createElement("label"),i=document.createElement("input");
     l.textContent=x[1];l.htmlFor=i.id=x[0];i.inputMode="decimal";i.value=x[2];pf.appendChild(l);pf.appendChild(i);
@@ -830,7 +857,8 @@ function panelUI(){
   rl.textContent="قانون الكوين (بيظهر للعميل لما يدوس على الكوين، سيبه فاضي للنص الافتراضي)";rl.htmlFor=ra.id="cru";ra.maxLength=1500;ra.value=COIN_RULES;pf.appendChild(rl);pf.appendChild(ra);
   $("psave").onclick=function(){
     var uc={},bad=false;
-    Object.keys(PRICES).forEach(function(u){var v=num($("pr"+u).value)||0;if(v<0)bad=true;uc[u]=v>0?String(v):""});
+    Object.keys(ucEd).forEach(function(u){var v=num(ucEd[u])||0;if(v<0)bad=true;uc[u]=v>0?String(v):""});
+    if(!Object.keys(uc).length){$("pe").textContent="لازم يفضل باقة شدات واحدة على الأقل.";return}
     var pb=num($("pb").value),ps=num($("ps").value),mb=num($("mb").value)||0,ms=num($("ms").value)||0,cr=num($("cr").value)||0,cf=num($("cf").value)||0,cv=num($("cv").value)||0;
     if(mb<0||ms<0){$("pe").textContent="الحد الأدنى لازم يكون صفر أو أكتر.";return}
     if(cr<0||cf<0||cv<0){$("pe").textContent="إعدادات الكوين لازم تكون صفر أو أكتر.";return}
